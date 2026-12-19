@@ -1,0 +1,7 @@
+﻿# lokal / editor
+.shots/
+.freepi/
+Thumbs.db
+desktop.ini
+*.log
+.DS_Store

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalori — Penghitung Kalori bertenaga AI</title>
+<meta name="description" content="Catat makan dan minum dengan bahasa bebas. AI menghitung kalori, protein, karbohidrat, dan lemak per hari — untuk makanan Indonesia maupun internasional.">
+<meta name="theme-color" content="#F4F5F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231FBF6B'/%3E%3Cpath d='M48 16C32 16 19 25 19 40c0 3 2 6 6 6 15 0 23-13 23-30z' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M18 47c6-11 13-16 22-20' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- ===== icon sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C11 4 4 9 4 17c0 1.5 1 3 3 3 8 0 13-7 13-16z"/><path d="M4 20c3-6 7-9 12-11"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-2 1.5-3 3-3s3 1 3 3"/></symbol>
+</svg>
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+
+<div class="app">
+
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+    <a class="brand" href="#" id="brandLink" aria-label="Kalori — beranda">
+      <span class="brand-mark"><svg class="ico"><use href="#i-leaf"/></svg></span>
+      <span class="brand-name">kalori<em>ai</em></span>
+    </a>
+
+    <div class="datebar" role="group" aria-label="Pilih tanggal">
+      <button class="icon-btn" id="prevDay" aria-label="Hari sebelumnya"><svg class="ico"><use href="#i-left"/></svg></button>
+      <div class="date-pill-wrap">
+        <div class="date-pill" id="datePill" aria-hidden="true">
+          <span class="date-main" id="dateMain">Hari ini</span>
+          <span class="date-sub" id="dateSub">—</span>
+        </div>
+        <input class="date-native" id="datePicker" type="date" aria-label="Pilih tanggal catatan">
+      </div>
+      <button class="icon-btn" id="nextDay" aria-label="Hari berikutnya"><svg class="ico"><use href="#i-right"/></svg></button>
+      <button class="today-btn" id="todayBtn" hidden>Hari ini</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Ganti tema terang / gelap">
+        <svg class="ico ico-sun"><use href="#i-sun"/></svg>
+        <svg class="ico ico-moon"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Buka pengaturan"><svg class="ico"><use href="#i-sliders"/></svg></button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ================= MAIN COLUMN ================= -->
+    <div class="col-main">
+
+      <!-- Composer -->
+      <section class="card composer" id="composer" aria-labelledby="composerTitle">
+        <div class="composer-head">
+          <div class="orb" aria-hidden="true"><span></span></div>
+          <div class="composer-title">
+            <h1 id="composerTitle">Makan apa hari ini?</h1>
+            <p>Tulis bebas, AI yang menghitung. <span class="muted-inline">Contoh: “terang bulan 2 potong”</span></p>
+          </div>
+        </div>
+
+        <div class="input-wrap" id="inputWrap">
+          <div class="ph" id="ph" aria-hidden="true"><span id="phText">Contoh: terang bulan 2 potong, es teh manis…</span></div>
+          <textarea id="foodInput" rows="1" placeholder="" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Makanan atau minuman yang dikonsumsi"></textarea>
+          <div class="input-foot">
+            <span class="input-hint"><kbd>Enter</kbd> untuk menghitung</span>
+            <button class="send-btn" id="analyzeBtn" type="button">
+              <span class="send-label">Hitung</span>
+              <span class="send-ico"><svg class="ico"><use href="#i-up"/></svg></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="chips" id="chipsRow" aria-label="Contoh cepat"></div>
+
+        <!-- Review hasil analisis -->
+        <div class="review" id="review" hidden></div>
+      </section>
+
+      <!-- Timeline / log -->
+      <section class="card timeline" id="timelineCard" aria-labelledby="logTitle">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">Catatan makanan</span>
+            <h2 id="logTitle">Hari ini</h2>
+          </div>
+          <div class="head-actions">
+            <span class="count-pill" id="logCount">0 item</span>
+            <button class="ghost-btn danger" id="clearDay" hidden>
+              <svg class="ico"><use href="#i-trash"/></svg><span>Hapus</span>
+            </button>
+          </div>
+        </div>
+        <div class="log" id="log"></div>
+        <div class="empty" id="logEmpty">
+          <div class="empty-ico" aria-hidden="true">
+            <svg class="ico" style="width:28px;height:28px"><use href="#i-bowl"/></svg>
+          </div>
+          <strong>Belum ada catatan</strong>
+          <p>Tulis makanan pertamamu di atas — aku langsung hitung kalori dan gizinya.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= SIDE COLUMN ================= -->
+    <aside class="col-side">
+
+      <!-- Summary -->
+      <section class="card summary" id="summaryCard" aria-labelledby="summaryTitle">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">Ringkasan</span>
+            <h2 id="summaryTitle">Hari ini</h2>
+          </div>
+          <button class="ghost-btn" id="targetBtn" aria-label="Ubah target kalori">
+            <svg class="ico"><use href="#i-target"/></svg><span id="targetLabel">Target 2.000</span>
+          </button>
+        </div>
+
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#9BE564"/>
+                <stop offset="55%" stop-color="#27C97A"/>
+                <stop offset="100%" stop-color="#0EA371"/>
+              </linearGradient>
+              <linearGradient id="gradRingOver" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFC14D"/>
+                <stop offset="100%" stop-color="#F97316"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="120" cy="120" r="100"/>
+            <circle class="ring-fill" id="ringFill" cx="120" cy="120" r="100"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num"><span id="ringNum">0</span><small>kkal</small></div>
+            <div class="ring-sub" id="ringSub">dari 2.000 kkal</div>
+          </div>
+        </div>
+        <div class="ring-status is-idle" id="ringStatus">Belum ada kalori masuk</div>
+
+        <div class="macros" id="macros">
+          <div class="macro" style="--c:#5B8DEF">
+            <div class="macro-top">
+              <span class="macro-name"><i class="dot"></i>Protein</span>
+              <span class="macro-val"><b id="mPro">0</b> / <span id="tPro">100</span> g</span>
+            </div>
+            <div class="macro-bar"><span class="macro-fill" id="fillPro"></span></div>
+          </div>
+          <div class="macro" style="--c:#F2B33D">
+            <div class="macro-top">
+              <span class="macro-name"><i class="dot"></i>Karbohidrat</span>
+              <span class="macro-val"><b id="mCarb">0</b> / <span id="tCarb">250</span> g</span>
+            </div>
+            <div class="macro-bar"><span class="macro-fill" id="fillCarb"></span></div>
+          </div>
+          <div class="macro" style="--c:#F07A6A">
+            <div class="macro-top">
+              <span class="macro-name"><i class="dot"></i>Lemak</span>
+              <span class="macro-val"><b id="mFat">0</b> / <span id="tFat">67</span> g</span>
+            </div>
+            <div class="macro-bar"><span class="macro-fill" id="fillFat"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Insight -->
+      <section class="card insight" id="insightCard" aria-labelledby="insightTitle">
+        <div class="insight-head">
+          <span class="spark"><svg class="ico ico-fill"><use href="#i-spark"/></svg></span>
+          <span id="insightTitle">Insight AI</span>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <div class="insight-body" id="insightBody"></div>
+      </section>
+
+      <!-- Week -->
+      <section class="card week" id="weekCard" aria-labelledby="weekTitle">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">Tren 7 hari</span>
+            <h2 id="weekTitle">Pola kalori</h2>
+          </div>
+          <span class="week-avg" id="weekAvg">—</span>
+        </div>
+        <div class="week-chart" id="weekChart"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p>Nilai gizi adalah perkiraan dari tabel komposisi pangan Indonesia &amp; internasional. AI bisa keliru — geser porsi untuk menyesuaikan.</p>
+  </footer>
+</div>
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-head">
+      <div>
+        <span class="eyebrow">Preferensi</span>
+        <h2 id="setTitle">Pengaturan</h2>
+      </div>
+      <button class="icon-btn" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="sheet-scroll">
+    <div class="sheet-body">
+
+      <section class="set-group">
+        <label class="set-label" for="setTarget">Target kalori harian</label>
+        <div class="target-row">
+          <input type="number" id="setTarget" inputmode="numeric" min="800" max="8000" step="50">
+          <span>kkal</span>
+        </div>
+        <div class="quick-targets" id="quickTargets">
+          <button type="button" data-v="1500">1.500</button>
+          <button type="button" data-v="1800">1.800</button>
+          <button type="button" data-v="2000">2.000</button>
+          <button type="button" data-v="2200">2.200</button>
+          <button type="button" data-v="2500">2.500</button>
+        </div>
+      </section>
+
+      <section class="set-group">
+        <label class="set-label">Hitung target otomatis <span class="muted-inline">· rumus Mifflin-St Jeor</span></label>
+        <div class="form-grid">
+          <label class="field"><span>Jenis kelamin</span>
+            <select id="pfSex"><option value="m">Laki-laki</option><option value="f">Perempuan</option></select>
+          </label>
+          <label class="field"><span>Berat (kg)</span><input id="pfWeight" type="number" inputmode="decimal" min="25" max="300"></label>
+          <label class="field"><span>Tinggi (cm)</span><input id="pfHeight" type="number" inputmode="numeric" min="100" max="230"></label>
+          <label class="field"><span>Umur</span><input id="pfAge" type="number" inputmode="numeric" min="10" max="100"></label>
+          <label class="field"><span>Aktivitas</span>
+            <select id="pfActivity">
+              <option value="1.2">Jarang bergerak</option>
+              <option value="1.375">Ringan (1–3×/minggu)</option>
+              <option value="1.55">Sedang (3–5×/minggu)</option>
+              <option value="1.725">Berat (6–7×/minggu)</option>
+              <option value="1.9">Sangat berat</option>
+            </select>
+          </label>
+          <label class="field"><span>Tujuan</span>
+            <select id="pfGoal">
+              <option value="-450">Turun berat badan</option>
+              <option value="0" selected>Jaga berat badan</option>
+              <option value="350">Naik berat badan</option>
+            </select>
+          </label>
+        </div>
+        <div class="tdee-card">
+          <div>
+            <span class="muted-inline">Perkiraan kebutuhan</span>
+            <strong id="tdeeOut">2.000 kkal</strong>
+          </div>
+          <button class="btn soft" type="button" id="applyTdee"><svg class="ico"><use href="#i-check"/></svg>Pakai target</button>
+        </div>
+      </section>
+
+      <section class="set-group">
+        <label class="set-label">Kecerdasan buatan</label>
+        <div class="seg" id="aiModeSeg" role="tablist" aria-label="Mode AI">
+          <button type="button" role="tab" data-mode="off">Nonaktif</button>
+          <button type="button" role="tab" data-mode="free">Gratis</button>
+          <button type="button" role="tab" data-mode="openai">API Key</button>
+          <span class="seg-thumb" aria-hidden="true"></span>
+        </div>
+        <p class="hint" id="aiModeHint">Mode gratis memakai layanan publik tanpa API key (1 permintaan per 45 detik). Makanan yang dikenali database dihitung instan tanpa internet.</p>
+
+        <div class="ai-fields" id="aiFields" hidden>
+          <label class="field wide"><span>Base URL</span><input id="aiBase" type="url" placeholder="https://api.openai.com/v1" autocomplete="off"></label>
+          <label class="field wide"><span>Model</span><input id="aiModel" type="text" placeholder="gpt-4o-mini" autocomplete="off"></label>
+          <label class="field wide"><span>API Key</span><input id="aiKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+          <p class="hint">Kunci hanya disimpan di browser ini (localStorage) dan dikirim langsung ke penyedia yang kamu isi. Cocok untuk OpenAI, Groq, OpenRouter, Ollama, atau endpoint kompatibel lainnya.</p>
+        </div>
+      </section>
+
+      <section class="set-group set-danger">
+        <div>
+          <strong>Reset data</strong>
+          <p class="hint">Menghapus semua catatan, target, dan pengaturan di browser ini.</p>
+        </div>
+        <button class="btn danger" type="button" id="resetAll">Reset</button>
+      </section>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="assets/js/foods.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/ai.js"></script>
+<script src="assets/js/motion.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
